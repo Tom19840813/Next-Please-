@@ -120,7 +120,40 @@ const Auth: React.FC = () => {
                   </Button>
                 </form>
               </Form>
+
+              <div className="mt-3 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowReset((v) => !v)}
+                  className="text-sm text-muted-foreground hover:text-primary underline"
+                >
+                  Forgot your password?
+                </button>
+              </div>
+
+              {showReset && (
+                <div className="mt-3 space-y-2 rounded-md border border-border p-3">
+                  <Label htmlFor="reset-email">Account email</Label>
+                  <Input
+                    id="reset-email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!resetEmail}
+                    onClick={() => requestPasswordReset(resetEmail)}
+                  >
+                    Send reset link
+                  </Button>
+                </div>
+              )}
             </TabsContent>
+
             
             <TabsContent value="signup" className="mt-4">
               <Form {...signupForm}>
