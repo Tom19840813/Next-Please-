@@ -31,8 +31,10 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 
 const Auth: React.FC = () => {
   useSEO({ title: 'Sign In or Sign Up', description: 'Create an account or log in to track your scores, compete on leaderboards and unlock Pro features.', canonical: '/auth' });
-  const { user, signIn, signUp, loading } = useAuth();
+  const { user, signIn, signUp, signInWithGoogle, requestPasswordReset, loading } = useAuth();
   const [activeTab, setActiveTab] = useState<string>("login");
+  const [resetEmail, setResetEmail] = useState<string>("");
+  const [showReset, setShowReset] = useState<boolean>(false);
   
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
