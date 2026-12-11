@@ -1,73 +1,143 @@
-# Welcome to your Lovable project
+# Next Please! — Swipe & Play Arcade
 
-## Project info
+**Next Please!** is a free, mobile-first retro arcade in the browser: swipe to
+switch games, beat your high score, and climb the leaderboard. No downloads,
+no install — just play.
 
-**URL**: https://lovable.dev/projects/e8516427-044c-4403-a88f-85e9c5ff9c88
+**Live site:** https://swipe-and-play-arcade.lovable.app/
 
-## How can I edit this code?
+## Games
 
-There are several ways of editing your application.
+13 games, all playable in the browser:
 
-**Use Lovable**
+| Game | What it is |
+| --- | --- |
+| Sudoku | Classic number puzzle |
+| Tetris | Stack falling blocks |
+| Quiz | Test your knowledge |
+| Memory | Match pairs of cards |
+| Math Game | Quick arithmetic challenges |
+| Emoji Match | Find matching emoji pairs |
+| Word Scramble | Unscramble the letters |
+| Balloon Pop | Pop balloons as fast as you can |
+| Snake | Classic snake |
+| Typing Speed | Test your typing speed |
+| Color Match | Match the word to its colour |
+| Whack-a-Mole | Whack moles before they hide |
+| Simon Says | Remember the pattern |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/e8516427-044c-4403-a88f-85e9c5ff9c88) and start prompting.
+On top of the games there are leaderboards, a Hall of Fame, daily-style
+random challenges (the infinite game feed), game invitations, live speed
+races, online users, feedback, and an optional Pro upgrade.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+- **Frontend:** React 19, TypeScript, Vite 5
+- **UI:** shadcn/ui (Radix UI), Tailwind CSS 3
+- **Routing / data:** React Router 6, TanStack React Query
+- **Backend:** Supabase (auth + Postgres) — see below
+- **Analytics / monetisation:** Google Analytics, Rybbit, Google AdSense
+- **Tests:** Vitest + Testing Library (see `src/**/*.test.{ts,tsx}`)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+The project was started in Lovable, so you will still see Lovable
+configuration (`.lovable/`, `lovable-tagger`, `@lovable.dev/mcp-js`) in the
+repo. It can also be developed entirely locally — see below.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Run it locally
 
-Follow these steps:
+Requirements: Node.js 20+ and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# 1. Clone the repository
+git clone https://github.com/Tom19840813/Next-Please-.git
+cd Next-Please-
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# 2. Install dependencies (npm is the package manager for this repo)
+npm install
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 3. Start the dev server
 npm run dev
+# → http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+Other useful commands:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build      # typecheck (tsc -b) then vite build
+npm run typecheck  # tsc -b
+npm run lint       # eslint . (see note below — pre-existing errors)
+npm test           # vitest run
+npm run preview    # serve the production build locally
+```
 
-**Use GitHub Codespaces**
+### A note on lint
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+`npm run lint` currently reports pre-existing errors (mostly
+`@typescript-eslint/no-explicit-any`). CI runs lint as a non-blocking check
+until those are cleaned up — the blocking gates are typecheck, tests and
+build. Please don't add new lint errors.
 
-## What technologies are used for this project?
+### Lockfiles
 
-This project is built with:
+This repo contains both `package-lock.json` (npm) and `bun.lock` /
+`bun.lockb` (Bun). **npm is the canonical package manager**: the README,
+the scripts and CI all use `npm ci`. The Bun files are left over from
+earlier tooling and are not used by any script; removing them is a
+follow-up once it is confirmed nothing depends on Bun (see the PR
+description for this change).
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Supabase setup
 
-## How can I deploy this project?
+The app talks to Supabase for auth, scores, leaderboards and the Hall of
+Fame.
 
-Simply open [Lovable](https://lovable.dev/projects/e8516427-044c-4403-a88f-85e9c5ff9c88) and click on Share -> Publish.
+**Important:** the browser client is currently hard-coded, not configured
+by environment variables. `src/integrations/supabase/client.ts` is
+auto-generated by Lovable and contains the Supabase project URL and the
+publishable (anon) key directly. If you change Supabase project, regenerate
+that file from Lovable / the Supabase dashboard rather than adding env vars
+— the client does not read any `VITE_*` variables today.
 
-## Can I connect a custom domain to my Lovable project?
+The only environment variables in the repo are the **server-side** ones
+used by the Supabase edge function and the MCP leaderboard tool:
 
-Yes, you can!
+| Variable | Used by | Notes |
+| --- | --- | --- |
+| `SUPABASE_URL` | `supabase/functions/mcp/index.ts`, `src/lib/mcp/tools/get-leaderboard.ts` | Your Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | `supabase/functions/mcp/index.ts`, `src/lib/mcp/tools/get-leaderboard.ts` | Publishable (anon) key — never the service-role key |
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Copy `.env.example` to `.env` for local server-side work and fill in real
+values there. `.env` is git-ignored — never commit real keys. The browser
+app does not need a `.env` file to run.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+```sh
+cp .env.example .env
+```
+
+## Deploy
+
+The live site is published from Lovable: open the
+[Lovable project](https://lovable.dev/projects/e8516427-044c-4403-a88f-85e9c5ff9c88)
+and use Share → Publish. Pushing to `main` does not deploy by itself.
+
+## Project structure
+
+```
+src/
+  pages/        Home, Index (the game player), Auth, Leaderboard,
+                HallOfFame, UpgradeToPro, admin/*
+  components/   GameContainer, game UI, ads, and src/components/games/*
+                (one file per game: SudokuGame, TetrisGame, SnakeGame, …)
+  components/ui/  shadcn/ui primitives
+  context/      AuthContext, GameContext, RaceContext, AdContext
+  services/     gameScores (leaderboard / Hall of Fame data)
+  integrations/supabase/  auto-generated Supabase client + types
+  types/        DifficultyConfig and other shared types
+supabase/
+  functions/mcp/  Supabase edge function (MCP leaderboard tool)
+public/         manifest.json, robots.txt, sitemap.xml, sw.js (PWA)
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

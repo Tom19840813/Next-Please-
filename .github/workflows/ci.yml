@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        # npm ci fails unless package-lock.json is in sync with
+        # package.json — keep it in sync (see README, "Lockfiles").
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        # `npm run build` also runs typecheck first.
+        run: npm run build
+
+      - name: Lint (advisory for now)
+        # Pre-existing lint errors (mostly no-explicit-any) fail this step
+        # on main today. It runs so new problems stay visible, but it does
+        # not block the build until the backlog is cleaned up.
+        continue-on-error: true
+        run: npm run lint

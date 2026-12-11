@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Environment variables (local secrets — never commit).
+# .env.example is tracked as a template; a real .env must stay local.
+.env
+
+# TypeScript build info written by `tsc -b` (see `typecheck` script)
+*.tsbuildinfo
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

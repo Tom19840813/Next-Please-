@@ -22,9 +22,32 @@ import {
   MousePointer, Repeat, MessageCircle, Monitor,
 } from 'lucide-react';
 
-const NEON_ACCENTS = [
-  'neon-cyan', 'neon-magenta', 'neon-yellow',
-] as const;
+// Static class strings per accent. Tailwind only generates classes it can
+// see as full literals in the source, so building them with template
+// strings (e.g. `text-${neonClass}`) is fragile — the safelist in
+// tailwind.config.ts was the only thing keeping those styles alive.
+// Keep every class below as a complete literal string.
+const NEON_STYLES = {
+  cyan: {
+    icon: "text-neon-cyan",
+    glow: "group-hover:neon-glow-cyan",
+    cssVar: "var(--neon-cyan)",
+  },
+  magenta: {
+    icon: "text-neon-magenta",
+    glow: "group-hover:neon-glow-magenta",
+    cssVar: "var(--neon-magenta)",
+  },
+  yellow: {
+    icon: "text-neon-yellow",
+    glow: "group-hover:neon-glow-yellow",
+    cssVar: "var(--neon-yellow)",
+  },
+} as const;
+
+type NeonAccent = keyof typeof NEON_STYLES;
+
+const NEON_ACCENTS: NeonAccent[] = ["cyan", "magenta", "yellow"];
 
 const TYPEWRITER_PHRASES = [
   'Endless games.',
@@ -98,7 +121,8 @@ const Home: React.FC = () => {
     { id: 'simon', title: 'Simon Says', description: 'Remember the pattern', icon: Repeat },
   ];
 
-  const getNeonColor = (idx: number) => NEON_ACCENTS[idx % NEON_ACCENTS.length];
+  const getNeonStyle = (idx: number) =>
+    NEON_STYLES[NEON_ACCENTS[idx % NEON_ACCENTS.length]];
 
   return (
     <div className="min-h-screen bg-background arcade-grid">
@@ -190,9 +214,8 @@ const Home: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {games.map((game, idx) => {
               const IconComponent = game.icon;
-              const neonClass = getNeonColor(idx);
-              const colorVar = `var(--${neonClass.replace('neon-', 'neon-')})`;
-              
+              const neonStyle = getNeonStyle(idx);
+
               return (
                 <Card 
                   key={game.id} 
@@ -201,9 +224,9 @@ const Home: React.FC = () => {
                 >
                   <CardHeader className="text-center">
                     <div 
-                      className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 bg-muted/50 group-hover:neon-glow-${neonClass.split('-')[1]}`}
+                      className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 bg-muted/50 ${neonStyle.glow}`}
                     >
-                      <IconComponent className={`h-8 w-8 text-${neonClass}`} />
+                      <IconComponent className={`h-8 w-8 ${neonStyle.icon}`} />
                     </div>
                     <CardTitle className="text-lg text-foreground">{game.title}</CardTitle>
                     <CardDescription className="text-muted-foreground">{game.description}</CardDescription>
@@ -213,7 +236,7 @@ const Home: React.FC = () => {
                       className="w-full bg-primary hover:bg-primary/80 text-primary-foreground transition-all neon-glow-cyan"
                       onClick={() => {
                         lightTap();
-                        setSelectedGame({ id: game.id, title: game.title, color: `hsl(${colorVar})` });
+                        setSelectedGame({ id: game.id, title: game.title, color: `hsl(${neonStyle.cssVar})` });
                       }}
                     >
                       <Zap className="h-4 w-4 mr-2" />

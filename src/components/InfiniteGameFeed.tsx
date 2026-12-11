@@ -39,11 +39,18 @@ const GAME_INFO: Record<GameType, { title: string; icon: React.ElementType }> = 
   simon: { title: 'Simon Says', icon: Repeat },
 };
 
-const DIFFICULTY_NEON: Record<DifficultyLevel, string> = {
-  easy: 'text-primary border-primary/30',
-  medium: 'text-accent border-accent/30',
-  hard: 'text-secondary border-secondary/30',
-  expert: 'text-destructive border-destructive/30',
+// Keep the text and border classes as separate full literals instead of
+// one string split at runtime (`neonStyle.split(' ')[0]`). Both forms work
+// today because the literals are visible to Tailwind, but the split relies
+// on word order and breaks silently if anyone edits the string.
+const DIFFICULTY_NEON: Record<
+  DifficultyLevel,
+  { text: string; border: string }
+> = {
+  easy: { text: "text-primary", border: "border-primary/30" },
+  medium: { text: "text-accent", border: "border-accent/30" },
+  hard: { text: "text-secondary", border: "border-secondary/30" },
+  expert: { text: "text-destructive", border: "border-destructive/30" },
 };
 
 interface GeneratedChallenge {
@@ -128,7 +135,7 @@ const InfiniteGameFeed: React.FC = () => {
               <button
                 key={challenge.id}
                 onClick={() => handlePlay(challenge)}
-                className={`group text-left glass rounded-xl p-4 border ${neonStyle.split(' ')[1]} hover:neon-glow-cyan transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary/30`}
+                className={`group text-left glass rounded-xl p-4 border ${neonStyle.border} hover:neon-glow-cyan transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary/30`}
               >
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2.5">
@@ -137,10 +144,10 @@ const InfiniteGameFeed: React.FC = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-foreground text-sm leading-tight">{gameInfo.title}</p>
-                      <p className={`text-xs ${neonStyle.split(' ')[0]}`}>{diffConfig.label}</p>
+                      <p className={`text-xs ${neonStyle.text}`}>{diffConfig.label}</p>
                     </div>
                   </div>
-                  <div className={`flex items-center gap-1 ${neonStyle.split(' ')[0]}`}>
+                  <div className={`flex items-center gap-1 ${neonStyle.text}`}>
                     {getDifficultyIcon(challenge.difficulty)}
                     <div className="flex gap-0.5">
                       {Array.from({ length: 4 }, (_, i) => (
